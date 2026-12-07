@@ -21,12 +21,15 @@ Each topic includes:
 Git Bash or Ubuntu:
 
 ```bash
-cd /c/Agents/codingInterviewQ
+cd /c/Agents/codingInterviewQ   # Git Bash
+# or: cd /mnt/c/Agents/codingInterviewQ  # Ubuntu/WSL
 ./run.sh
+./runManually.py
 ```
 
-If a copied archive lost executable permission, use `bash run.sh` instead of
-calling the file directly. This avoids `Permission denied`/OS error 13.
+If a copied filesystem lost executable permission, use `bash run.sh`,
+`python3 runManually.py`, or `bash runManuallyUi.sh`. These avoid
+`Permission denied`/OS error 13.
 
 PowerShell:
 
