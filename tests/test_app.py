@@ -90,6 +90,8 @@ class CodingInterviewAcademyTests(unittest.TestCase):
             with urllib.request.urlopen(base + "/", timeout=5) as response:
                 page = response.read().decode()
                 self.assertIn("Coding Interview Academy", page)
+                self.assertIn("Latest Updates", page)
+                self.assertIn("/api/latest", page)
             with urllib.request.urlopen(base + "/api/catalog", timeout=5) as response:
                 payload = json.loads(response.read())
                 count = sum(

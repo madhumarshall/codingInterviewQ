@@ -12,6 +12,7 @@ from typing import Any, Sequence
 from urllib.parse import urlparse
 
 from catalog import DOMAINS, groups, topics, validate_catalog
+from latest_updates import check_latest_updates
 
 TITLE = "Coding Interview Academy"
 
@@ -37,7 +38,7 @@ ol,ul{margin:.35rem 0;padding-left:1.3rem}pre{overflow:auto;white-space:pre;back
 </style>
 </head>
 <body>
-<header><div class="bar"><strong id="title">Coding Interview Academy</strong><div class="actions"><button id="back">Back</button><button id="home">Home</button><button id="quit" class="danger">Quit server</button></div></div></header>
+<header><div class="bar"><strong id="title">Coding Interview Academy</strong><div class="actions"><button id="latest">Latest Updates</button><button id="back">Back</button><button id="home">Home</button><button id="quit" class="danger">Quit server</button></div></div></header>
 <main>
 <p class="notice">Choose Java or Python, then a topic. Every page includes the verbal interview answer, reasoning, pitfalls, follow-ups, complexity, and copyable code. Examples are displayed only.</p>
 <section id="catalog">
@@ -50,6 +51,7 @@ ol,ul{margin:.35rem 0;padding-left:1.3rem}pre{overflow:auto;white-space:pre;back
 </section>
 <section id="detail" class="detail hidden"></section>
 <div id="status" role="status"></div>
+<dialog id="latest-dialog"><div class="field"><h2>Latest Updates</h2><p id="latest-summary" class="muted"></p><div id="latest-results"></div><button id="latest-close">Close</button></div></dialog>
 </main>
 <script>
 let data={domains:[]};
@@ -105,6 +107,16 @@ document.querySelector("#domain").onchange=updateGroups;
 document.querySelector("#home").onclick=()=>location.hash="";
 document.querySelector("#back").onclick=()=>history.length>1?history.back():location.hash="";
 document.querySelector("#quit").onclick=async()=>{const response=await fetch("/quit",{method:"POST"});document.querySelector("#status").textContent=response.ok?"Server stopping; close this tab.":"Could not stop server."};
+document.querySelector("#latest-close").onclick=()=>document.querySelector("#latest-dialog").close();
+document.querySelector("#latest").onclick=async()=>{
+  const dialog=document.querySelector("#latest-dialog"), summary=document.querySelector("#latest-summary"), results=document.querySelector("#latest-results");
+  summary.textContent="Checking a bounded set of official sources…";results.textContent="";dialog.showModal();
+  try{
+    const r=await fetch("/api/latest");const value=await r.json();
+    summary.textContent=`${value.label} — checked ${value.checked_at}. No release or feature claim is inferred from a failed check.`;
+    results.innerHTML=value.updates.map(item=>`<article class="field"><h3>${esc(item.title)} · ${esc(item.status)}</h3><p><strong>What changed:</strong> ${esc(item.what_changed)}</p><p><strong>Why it matters:</strong> ${esc(item.why)}</p><p><strong>Learn next:</strong> ${esc(item.learn_next)}</p><p><a href="${esc(item.url)}" target="_blank" rel="noreferrer">${esc(item.url)}</a></p></article>`).join("");
+  }catch(e){summary.textContent=`Latest updates unavailable: ${e.message}`}
+};
 window.addEventListener("hashchange",route);
 fetch("/api/catalog").then(r=>r.json()).then(value=>{data=value;updateGroups();route()}).catch(e=>document.querySelector("#status").textContent=e.message);
 </script>
@@ -150,6 +162,12 @@ class InterviewUiHandler(BaseHTTPRequestHandler):
                 200,
                 "application/json; charset=utf-8",
                 json.dumps(self.server.catalog, ensure_ascii=False).encode(),
+            )
+        elif path == "/api/latest":
+            self._send(
+                200,
+                "application/json; charset=utf-8",
+                json.dumps(check_latest_updates(), ensure_ascii=False).encode(),
             )
         else:
             self._send(404, "application/json; charset=utf-8", b'{"error":"not found"}')

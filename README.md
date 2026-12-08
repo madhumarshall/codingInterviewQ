@@ -49,6 +49,8 @@ Menu:
    - `b` to go back;
    - `0` to exit.
 
+Choose **Latest Updates** from the main menu for official source checks.
+
 ## Start the browser UI
 
 ```bash
@@ -73,6 +75,17 @@ server-only or remote/Ubuntu session:
 
 Open the printed localhost URL in Firefox/Mozilla or another browser.
 
+The **Latest Updates** button opens a modal showing the checked-at time,
+what the reachable official page reported, why it matters, and what to learn
+next. Results are labeled `online`, `cached`, or `local`; failed network/TLS
+checks use the last successful page metadata or local source references and
+never invent a release or feature.
+
+The bounded official source list is OpenJDK, Oracle Java documentation, Python
+What's New, Spring Boot, and FastAPI. Successful metadata is cached in the
+current user's local cache directory; the academy itself remains
+dependency-free.
+
 ## Direct commands
 
 ```bash
@@ -83,6 +96,7 @@ Open the printed localhost URL in Firefox/Mozilla or another browser.
 ./run.sh --topic python-longest-unique-substring
 ./run.sh --topic java-two-sum --copy
 ./run.sh --topic python-min-window --walkthrough
+./run.sh --latest
 ```
 
 ## Java path

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from catalog import DOMAINS, Topic, by_id, groups, topics, validate_catalog
+from latest_updates import check_latest_updates, format_latest_updates
 
 BACK = "__back__"
 EXIT = "__exit__"
@@ -209,6 +210,9 @@ def list_catalog() -> None:
 
 
 def run_direct(args: argparse.Namespace) -> int:
+    if args.latest:
+        print(format_latest_updates(check_latest_updates()))
+        return 0
     if args.list_only:
         list_catalog()
         return 0
@@ -254,11 +258,17 @@ def run_interactive() -> int:
     while True:
         selected = menu(
             "Coding Interview Academy",
-            [(f"{domain} track ({len(topics(domain))} topics)", domain) for domain in DOMAINS],
+            [
+                ("Latest Updates — official Java and Python references", "latest"),
+                *[(f"{domain} track ({len(topics(domain))} topics)", domain) for domain in DOMAINS],
+            ],
             back=False,
         )
         if selected == EXIT:
             return 0
+        if selected == "latest":
+            print(format_latest_updates(check_latest_updates()))
+            continue
         if show_domain(selected) == EXIT:
             return 0
 
@@ -271,6 +281,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--topic", dest="topic_id")
     parser.add_argument("--copy", action="store_true")
     parser.add_argument("--walkthrough", action="store_true")
+    parser.add_argument("--latest", action="store_true", help="Check bounded official release and documentation sources.")
     return parser
 
 
